@@ -59,8 +59,8 @@ interface BaseButton extends BaseComponent {
 }
 
 interface LabeledButton extends BaseButton {
-	emoji?: Pick<EmojiInfo, 'id' | 'name' | 'animated'>;
-	label: string;
+	emoji?: Partial<Pick<EmojiInfo, 'id' | 'name' | 'animated'>>;
+	label?: string;
 }
 
 interface PremiumButton extends BaseButton {
@@ -135,28 +135,43 @@ export type StringSelectOption = {
 	label: string;
 	value: string;
 	description?: string;
-	emoji?: Pick<EmojiInfo, 'id' | 'name' | 'animated'>;
+	emoji?: Partial<Pick<EmojiInfo, 'id' | 'name' | 'animated'>>;
 	default?: boolean;
+};
+
+/**
+ * Default value of an auto-populated select menu component
+ * @see {@link https://discord.com/developers/docs/components/reference#user-select-select-default-value-structure}
+ */
+export type SelectDefaultValue<T extends 'user' | 'role' | 'channel'> = {
+	id: string;
+	type: T;
 };
 
 /**
  * User select menu component
  * @see {@link https://discord.com/developers/docs/components/reference#user-select}
  */
-export type UserSelect = SelectMenu<MessageComponentTypes.USER_SELECT>;
+export type UserSelect = SelectMenu<MessageComponentTypes.USER_SELECT> & {
+	default_values?: SelectDefaultValue<'user'>[];
+};
 
 /**
  * Role select menu component
  * @see {@link https://discord.com/developers/docs/components/reference#role-select}
  */
-export type RoleSelect = SelectMenu<MessageComponentTypes.ROLE_SELECT>;
+export type RoleSelect = SelectMenu<MessageComponentTypes.ROLE_SELECT> & {
+	default_values?: SelectDefaultValue<'role'>[];
+};
 
 /**
  * Mentionable (role & user) select menu component
  * @see {@link https://discord.com/developers/docs/components/reference#mentionable-select}
  */
 export type MentionableSelect =
-	SelectMenu<MessageComponentTypes.MENTIONABLE_SELECT>;
+	SelectMenu<MessageComponentTypes.MENTIONABLE_SELECT> & {
+		default_values?: SelectDefaultValue<'user' | 'role'>[];
+	};
 
 /**
  * Channel select menu component
@@ -164,6 +179,7 @@ export type MentionableSelect =
  */
 export type ChannelSelect = SelectMenu<MessageComponentTypes.CHANNEL_SELECT> & {
 	channel_types?: ChannelTypes[];
+	default_values?: SelectDefaultValue<'channel'>[];
 };
 
 export enum ChannelTypes {
